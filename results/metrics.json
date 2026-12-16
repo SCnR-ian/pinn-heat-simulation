@@ -1,0 +1,31 @@
+{
+  "designs": 50,
+  "grid": 101,
+  "fd_seconds_total": 1.2281703090002338,
+  "models": {
+    "hard_focused": {
+      "rel_l2": 0.004530073872643474,
+      "peak_rel_err": 0.0015929436302700912,
+      "hotspot_dist": 0.00040000000000000034,
+      "peak_rel_err_max": 0.006674772736778983,
+      "pinn_seconds_total": 0.18003739400000995,
+      "speedup_vs_fd": 6.82175120242057
+    },
+    "hard_uniform": {
+      "rel_l2": 0.003979513554685716,
+      "peak_rel_err": 0.0021113531974698806,
+      "hotspot_dist": 0.00040000000000000034,
+      "peak_rel_err_max": 0.007250695910076111,
+      "pinn_seconds_total": 0.15638290200013216,
+      "speedup_vs_fd": 7.853609910623067
+    },
+    "soft_uniform": {
+      "rel_l2": 0.9852905712940911,
+      "peak_rel_err": 0.9912799479354664,
+      "hotspot_dist": 0.13352976475793013,
+      "peak_rel_err_max": 0.9977242987674375,
+      "pinn_seconds_total": 0.17138630300041768,
+      "speedup_vs_fd": 7.1660937163528216
+    }
+  }
+}

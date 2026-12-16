@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Solver, model and API tests
+        run: python -m pytest -q
+      - name: Committed model still matches the finite-difference solver
+        run: |
+          mkdir -p ci_results && cp results/hard_focused.pt ci_results/
+          python - <<'PY'
+          from pathlib import Path
+          from pinnheat.evaluate import evaluate
+          m = evaluate(Path("ci_results"), designs=10)["models"]["hard_focused"]
+          print(m)
+          assert m["rel_l2"] < 0.02, "PINN drifted from the reference solver"
+          PY
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pinn-heat .
+      - name: Container answers a design query
+        run: |
+          docker run -d -p 8000:8000 --name pinn pinn-heat
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/compare -H 'Content-Type: application/json' \
+            -d '{"xc": 0.55, "yc": 0.45, "power": 1.1}' | tee out.json
+          python3 -c "import json; e=json.load(open('out.json'))['errors']; print(e); assert e['rel_l2'] < 0.02"
